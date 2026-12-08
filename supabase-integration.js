@@ -143,4 +143,39 @@
       }
     };
   }
+   // Load existing salon website state
+async function loadSalonSiteState() {
+  const { data, error } = await client
+    .from('salon_site_state')
+    .select('state')
+    .eq('id', 1)
+    .single();
+
+  if (error) {
+    console.error('Salon state load error:', error);
+    return null;
+  }
+
+  return data.state;
+}
+
+// Save salon website state
+async function saveSalonSiteState(newState) {
+  const { error } = await client
+    .from('salon_site_state')
+    .update({
+      state: newState,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', 1);
+
+  if (error) {
+    console.error('Salon state save error:', error);
+    say('Could not save changes.');
+    return false;
+  }
+
+  say('Changes saved successfully.');
+  return true;
+           }
 })();
