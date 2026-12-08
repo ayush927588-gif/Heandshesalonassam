@@ -196,4 +196,62 @@ renderFranchisePage();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="supabase-integration.js"></script>
+  <script>
+/* He & She A+ — live services from Supabase */
+(function () {
+  const db = window.HE_SHE_DB || (window.supabase && window.HE_SHE_SUPABASE_URL &&
+    window.supabase.createClient(window.HE_SHE_SUPABASE_URL, window.HE_SHE_SUPABASE_PUBLISHABLE_KEY));
+  if (!db) { console.error('Supabase not loaded'); return; }
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const toast = m => { const t = $('toast'); if (t) { t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); } else alert(m); };
+  const page = (document.body.className.match(/page-(men|women|kids|bridal)/) || [])[1];
+  const label = page ? page[0].toUpperCase() + page.slice(1) : null;
+  const css = document.createElement('style'); css.textContent = '#salonAdded{display:none!important}'; document.head.appendChild(css);
+
+  async function showServices() {
+    if (!page) return;
+    const { data, error } = await db.from('services').select('*').eq('category', label).order('created_at');
+    if (error) { console.error(error); return; }
+    let grid = document.querySelector('#' + page + 'Slots .category-accordion-grid');
+    if (!grid) {
+      const sec = document.createElement('section');
+      sec.className = 'section gender-slots';
+      sec.innerHTML = `<div class="heading"><div class="eyebrow">${label} services</div><h2>Our services</h2></div><div class="category-accordion-grid"></div>`;
+      (document.querySelector('main') || document.body).appendChild(sec);
+      grid = sec.querySelector('.category-accordion-grid');
+    }
+    let box = $('liveServices');
+    if (!data.length) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('article'); box.id = 'liveServices'; box.className = 'category-accordion'; grid.prepend(box); }
+    box.innerHTML = `<button class="category-toggle" type="button" aria-expanded="true"><span>Salon services &amp; prices</span><b>−</b></button>
+      <div class="subservice-list">${data.map(s => `<a class="subservice" href="booking.html?category=${encodeURIComponent(label)}&amp;service=${encodeURIComponent(s.name)}">${esc(s.name)}${s.price ? ' — ₹' + Number(s.price).toLocaleString('en-IN') : ''}<span>Book ↗</span></a>`).join('')}</div>`;
+    box.querySelector('button').onclick = function () {
+      const p = this.nextElementSibling; p.hidden = !p.hidden;
+      this.setAttribute('aria-expanded', String(!p.hidden));
+      this.querySelector('b').textContent = p.hidden ? '＋' : '−';
+    };
+  }
+
+  const addBtn = $('addService');
+  if (addBtn) addBtn.onclick = async () => {
+    const name = $('newName').value.trim(), price = Number($('newPrice').value);
+    if (!name || !price) return toast('Enter a service name and price');
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) return toast('Please sign in with your admin email first');
+    addBtn.disabled = true;
+    const img = (typeof pendingNewImg === 'string' && pendingNewImg) || $('newImg').value.trim() || null;
+    const { error } = await db.from('services').insert({
+      name, category: $('newCategory').value, price,
+      description: $('newDesc').value.trim() || null, image_url: img });
+    addBtn.disabled = false;
+    if (error) { console.error(error); return toast('Not saved: ' + error.message); }
+    ['newName', 'newPrice', 'newDesc', 'newImg'].forEach(id => { if ($(id)) $(id).value = ''; });
+    toast('Saved online ✓ visible to everyone');
+    showServices();
+  };
+
+  showServices();
+})();
+</script>
 </body></html>
