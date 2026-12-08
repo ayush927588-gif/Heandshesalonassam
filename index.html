@@ -178,7 +178,7 @@ body.page-contact main>#contact{display:block}
 <a href="booking.html"><span>▦</span><small>Booking</small></a>
 
 </nav>
-<div class="modal" id="adminModal"><div class="panel"><button class="close" id="closeAdmin">×</button><div id="loginView" class="login"><div class="eyebrow">Salon management</div><h2>Admin login</h2><p class="sub">Sign in to manage this website preview.</p><div class="notice">Demo only: this login is not secure production authentication. Do not use real customer data until a backend is connected.</div><input id="username" placeholder="Username"><input id="password" type="password" placeholder="Password"><button class="btn" id="loginBtn" style="width:100%">Sign in</button><p class="sub">Demo username: <b>admin</b> &nbsp; Password: <b>salon123</b></p></div>
+<div class="modal" id="adminModal"><div class="panel"><button class="close" id="closeAdmin">×</button><div id="loginView" class="login"><div class="eyebrow">Salon management</div><h2>Admin login</h2><p class="sub">Sign in to manage this website preview.</p><div class="notice">Demo only: this login is not secure production authentication. Do not use real customer data until a backend is connected.</div><input id="username" placeholder="Username"><input id="password" type="password" placeholder="Password"><button class="btn" id="loginBtn" style="width:100%">Sign in</button><p class="sub">Authorised salon administrator access only.</p></div>
 <div id="dashboard" style="display:none"><div class="eyebrow">HE AND SHE A+ UNISEX SALON</div><h2>Website dashboard</h2><p class="sub">Manage services, bookings, contact details and gallery links. Changes are saved in this browser.</p><div class="tabs"><button class="active" data-tab="servicesTab">Services & images</button><button data-tab="heroTab">Header slider</button><button data-tab="bookingsTab">Bookings</button><button data-tab="detailsTab">Salon details</button><button data-tab="photosTab">Gallery photos</button><button data-tab="videoTab">Videos</button><button data-tab="branchesTab">Branches</button><button data-tab="franchiseTab">Franchise page</button><button id="logout">Log out</button></div>
 <div id="servicesTab"><h3>Services and prices</h3><div id="adminServices"></div><div class="addrow"><input id="newName" placeholder="Service name"><select id="newCategory"><option>Women</option><option>Men</option><option>Kids</option><option>Bridal</option></select><input id="newPrice" type="number" placeholder="Price ₹"><input id="newDesc" placeholder="Short description"><input id="newImg" placeholder="Service image URL"><label class="upload-label">Or upload image <input id="newImgFile" type="file" accept="image/*"></label><button class="btn" id="addService">Add service</button></div></div>
 <div id="heroTab" style="display:none"><h3>Header / homepage sliding photos</h3><p class="sub">Change the photos that appear in the large top banner. Use an image URL or upload a photo.</p><div id="heroEditor"></div><button class="btn" id="addHeroSlide">Add slide</button> <button class="btn" id="saveHero">Save header photos</button></div>
@@ -272,4 +272,8 @@ if(el("saveFrMedia"))el("saveFrMedia").onclick=()=>{localStorage.setItem("hs2_fr
 if(el("frForm"))el("frForm").onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());frEnquiries.push(d);localStorage.setItem("hs2_franchise_enquiries",JSON.stringify(frEnquiries));e.target.reset();el("frFormStatus").textContent="Thank you. Your enquiry has been saved in this browser preview."};
 renderFranchisePage();
 
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-integration.js"></script>
+</body></html>
