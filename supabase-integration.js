@@ -119,4 +119,28 @@
       } else await client.auth.signOut();
     });
   }
+  const changeEmailBtn = $('changeAdminEmail');
+
+  if (changeEmailBtn) {
+    changeEmailBtn.onclick = async () => {
+      changeEmailBtn.disabled = true;
+      changeEmailBtn.textContent = 'Updating...';
+
+      try {
+        const { data, error } = await client.auth.updateUser({
+          email: 'heandsheaplus@gmail.com'
+        });
+
+        if (error) throw error;
+
+        say('Email change requested. Check your confirmation emails.');
+      } catch (err) {
+        console.error(err);
+        say(err.message || 'Could not update email.');
+      } finally {
+        changeEmailBtn.disabled = false;
+        changeEmailBtn.textContent = 'Change Admin Gmail';
+      }
+    };
+  }
 })();
